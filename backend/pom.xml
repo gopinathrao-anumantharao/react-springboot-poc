@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+    Spring Boot 4.0.1 — Released December 18, 2025
+    Built on Spring Framework 7.0 · Jakarta EE 11 · Java 21
+
+    Test slices (@WebMvcTest, @DataJpaTest, @AutoConfigureMockMvc) are
+    all included in spring-boot-starter-test — no separate dependencies.
+    Packages remain at org.springframework.boot.test.autoconfigure.*
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.0.4</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.gopinath.poc</groupId>
+    <artifactId>react-springboot-poc</artifactId>
+    <version>1.0.0</version>
+    <description>React + Spring Boot POC — Gopinath Rao Anumantha Rao. Demonstrates React fundamentals (useState, useEffect, useMemo, useContext, custom hooks) wired to a Spring Boot 4.0.4 REST API.</description>
+
+    <properties>
+        <java.version>21</java.version>
+        <springdoc.version>2.8.3</springdoc.version>
+    </properties>
+
+    <dependencies>
+
+        <!-- ── Application ─────────────────────────────────────────────────── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!-- ── Database ────────────────────────────────────────────────────── -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- ── Swagger / OpenAPI 3 ─────────────────────────────────────────── -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${springdoc.version}</version>
+        </dependency>
+
+        <!-- ── Utilities ───────────────────────────────────────────────────── -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- ══════════════════════════════════════════════════════════════════
+             TESTING DEPENDENCIES — Spring Boot 4.0 Modular Architecture
+             ══════════════════════════════════════════════════════════════════ -->
+
+        <!-- Core test support: JUnit 5, Mockito, AssertJ, MockMvc          -->
+        <!-- Covers: @SpringBootTest, @ExtendWith(MockitoExtension.class)   -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-restclient-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-resttestclient</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-restclient</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- spring-boot-starter-test includes all test slices in Spring Boot 4.0.1:  -->
+        <!--   @WebMvcTest, @DataJpaTest, @AutoConfigureMockMvc, JUnit 5, Mockito,    -->
+        <!--   AssertJ, MockMvc — no separate test slice dependencies needed.          -->
+
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

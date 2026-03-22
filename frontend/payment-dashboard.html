@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>React POC — Payment Dashboard | Gopinath Rao Anumantha Rao</title>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+
+/* ── Theme variables ─────────────────────────────────────────────────── */
+.light{
+  --bg:#f1f5f9;--surface:#ffffff;--border:#e2e8f0;--text:#1e293b;
+  --muted:#64748b;--accent:#2563eb;--success:#16a34a;--warning:#d97706;
+  --danger:#dc2626;--ok-bg:#dcfce7;--warn-bg:#fef9c3;--fail-bg:#fee2e2;
+  --input:#f8fafc;--shadow:rgba(0,0,0,.06);
+}
+.dark{
+  --bg:#0f172a;--surface:#1e293b;--border:#334155;--text:#e2e8f0;
+  --muted:#94a3b8;--accent:#3b82f6;--success:#4ade80;--warning:#fbbf24;
+  --danger:#f87171;--ok-bg:#14532d;--warn-bg:#78350f;--fail-bg:#7f1d1d;
+  --input:#0f172a;--shadow:rgba(0,0,0,.3);
+}
+
+.root{min-height:100vh;background:var(--bg);color:var(--text);transition:background .3s,color .3s}
+
+/* Header */
+.hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;box-shadow:0 1px 3px var(--shadow)}
+.logo{font-size:18px;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:8px}
+.hdr-right{display:flex;align-items:center;gap:12px}
+.user{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);color:white;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+
+/* Layout */
+.main{max-width:1120px;margin:0 auto;padding:28px 20px}
+.page-title{font-size:22px;font-weight:700;margin-bottom:4px}
+.page-sub{font-size:14px;color:var(--muted);margin-bottom:24px}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:24px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px}
+.stat-lbl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:8px}
+.stat-val{font-size:26px;font-weight:700}
+.stat-sub{font-size:12px;color:var(--muted);margin-top:3px}
+
+/* Toolbar */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.srch{flex:1;min-width:180px;padding:10px 14px;border-radius:8px;border:1px solid var(--border);background:var(--input);color:var(--text);font-size:14px;outline:none}
+.srch:focus{border-color:var(--accent)}
+.sel{padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--input);color:var(--text);font-size:14px;cursor:pointer;outline:none}
+.add-btn{padding:10px 20px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer}
+.add-btn:hover{opacity:.9}
+
+/* Table */
+.tbl-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;padding:12px 16px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--bg);border-bottom:1px solid var(--border)}
+td{padding:13px 16px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg);transition:background .1s}
+.tbl-foot{padding:12px 16px;font-size:12px;color:var(--muted);border-top:1px solid var(--border)}
+
+/* Badge */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;text-transform:capitalize}
+.badge-completed{background:var(--ok-bg);color:var(--success)}
+.badge-pending{background:var(--warn-bg);color:var(--warning)}
+.badge-failed{background:var(--fail-bg);color:var(--danger)}
+
+/* Action buttons in table */
+.act-btn{padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:11px;margin-left:4px}
+.act-btn:hover{background:var(--bg);color:var(--text)}
+.act-btn.del:hover{background:var(--fail-bg);color:var(--danger);border-color:var(--danger)}
+.act-btn.approve{color:var(--success)}
+.act-btn.approve:hover{background:var(--ok-bg);border-color:var(--success)}
+
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal{background:var(--surface);border-radius:16px;padding:28px;width:100%;max-width:440px;box-shadow:0 20px 60px var(--shadow)}
+.modal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.modal-title{font-size:18px;font-weight:600}
+.close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);line-height:1}
+.fg{margin-bottom:14px}
+label.fl{display:block;font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.fi{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--input);color:var(--text);font-size:14px;outline:none}
+.fi:focus{border-color:var(--accent)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.submit{width:100%;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:500;cursor:pointer;margin-top:6px}
+.submit:hover{opacity:.9}
+.err{color:var(--danger);font-size:12px;margin-top:3px}
+
+/* Detail panel */
+.det-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}
+.det-row:last-child{border-bottom:none}
+.det-k{color:var(--muted)}
+
+/* Loading / empty */
+.loading{text-align:center;padding:60px;color:var(--muted)}
+.spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:48px;color:var(--muted);font-size:14px}
+.err-banner{background:var(--fail-bg);color:var(--danger);padding:12px 20px;border-radius:8px;font-size:13px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:500;z-index:200;animation:up .3s ease;box-shadow:0 4px 20px var(--shadow)}
+.toast.ok{background:var(--success);color:#fff}
+.toast.fail{background:var(--danger);color:#fff}
+@keyframes up{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* Theme toggle */
+.theme-btn{padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;font-size:13px}
+
+/* API indicator */
+.api-pill{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:10px;font-size:11px;background:var(--ok-bg);color:var(--success);border:1px solid var(--success)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--success);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.api-pill.err{background:var(--fail-bg);color:var(--danger);border-color:var(--danger)}
+.api-pill.err .dot{background:var(--danger)}
+
+@media(max-width:640px){.hdr{padding:0 14px}.main{padding:14px}.toolbar{gap:6px}th,td{padding:9px 10px}table{font-size:12px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+/*
+ ╔══════════════════════════════════════════════════════════════════╗
+ ║   REACT CONCEPTS USED IN THIS FILE                               ║
+ ║                                                                  ║
+ ║  useState    — stores payments, loading, search, form data       ║
+ ║  useEffect   — fetches from Spring Boot on page load             ║
+ ║  useMemo     — filters/sorts payments without re-fetching        ║
+ ║  useCallback — stable function references for add/delete/update  ║
+ ║  useContext  — shares theme + toast across all components        ║
+ ║  createContext — creates the shared data container               ║
+ ║                                                                  ║
+ ║  Components:                                                     ║
+ ║    App → AppProvider → Dashboard                                 ║
+ ║              ↓              ↓                                    ║
+ ║          StatCard     PaymentForm (modal)                        ║
+ ║          StatusBadge  DetailPanel (modal)                        ║
+ ║          EditForm     (modal)                                    ║
+ ╚══════════════════════════════════════════════════════════════════╝
+*/
+
+const { useState, useEffect, useMemo, useCallback, useContext, createContext } = React;
+
+/* ── API base URL — points to your Spring Boot server ──────────────────── */
+const API_BASE = 'http://localhost:8080/api/payments';
+
+/* ── API helper functions — these call Spring Boot ──────────────────────── */
+const api = {
+  // GET /api/payments → fetches all payments
+  getAll:  ()          => fetch(API_BASE).then(r => { if(!r.ok) throw new Error('API error'); return r.json(); }),
+  // GET /api/payments/stats → fetches summary numbers
+  getStats:()          => fetch(`${API_BASE}/stats`).then(r => r.json()),
+  // POST /api/payments → creates a new payment
+  create:  (body)      => fetch(API_BASE, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) }).then(r => r.json()),
+  // PUT /api/payments/{id} → updates a payment
+  update:  (id, body)  => fetch(`${API_BASE}/${id}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) }).then(r => r.json()),
+  // PATCH /api/payments/{id}/status → changes status only
+  status:  (id, s)     => fetch(`${API_BASE}/${id}/status?status=${s}`, { method:'PATCH' }).then(r => r.json()),
+  // DELETE /api/payments/{id} → deletes a payment
+  delete:  (id)        => fetch(`${API_BASE}/${id}`, { method:'DELETE' }).then(r => r.json()),
+};
+
+/* ══════════════════════════════════════════════════════════════════════════
+   CONTEXT — shared state (theme + notifications)
+   Any component can call useApp() to access theme and showToast.
+   Without context, we'd have to pass these as props through every level.
+   ══════════════════════════════════════════════════════════════════════════ */
+const AppContext = createContext(null);
+
+function AppProvider({ children }) {
+  const [theme, setTheme] = useState('light');
+  const [toast, setToast] = useState(null);     // { msg, type }
+  const [apiOk, setApiOk]  = useState(null);    // null=checking, true=ok, false=down
+
+  // Check if Spring Boot is reachable on startup
+  useEffect(() => {
+    fetch(`${API_BASE}/stats`)
+      .then(()  => setApiOk(true))
+      .catch(()  => setApiOk(false));
+  }, []);
+
+  const toggleTheme = () => setTheme(t => t === 'light' ? 'dark' : 'light');
+
+  // showToast('Payment created', 'ok') — shows for 3 seconds then hides
+  const showToast = useCallback((msg, type = 'ok') => {
+    setToast({ msg, type });
+    setTimeout(() => setToast(null), 3000);
+  }, []);
+
+  return (
+    <AppContext.Provider value={{ theme, toggleTheme, showToast, apiOk }}>
+      <div className={`root ${theme}`}>
+        {children}
+        {toast && <div className={`toast ${toast.type}`}>{toast.msg}</div>}
+      </div>
+    </AppContext.Provider>
+  );
+}
+
+function useApp() {
+  return useContext(AppContext);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   CUSTOM HOOK — usePayments
+   All data fetching and business logic lives here.
+   The Dashboard component just calls this hook and renders.
+   ══════════════════════════════════════════════════════════════════════════ */
+function usePayments() {
+  const { showToast } = useApp();
+
+  const [payments, setPayments]         = useState([]);
+  const [stats,    setStats]            = useState(null);
+  const [loading,  setLoading]          = useState(true);
+  const [error,    setError]            = useState(null);
+  const [search,   setSearch]           = useState('');
+  const [filter,   setFilter]           = useState('all');
+  const [sortBy,   setSortBy]           = useState('date');
+  const [selected, setSelected]         = useState(null);  // row clicked
+  const [editing,  setEditing]          = useState(null);  // payment being edited
+  const [showForm, setShowForm]         = useState(false); // add payment modal
+
+  /* ── useEffect: fetch all payments when page loads ─────────────────────
+     [] = run once. This calls GET /api/payments on Spring Boot.
+     Response goes into setPayments → React re-renders the table.       */
+  useEffect(() => {
+    loadPayments();
+  }, []);
+
+  function loadPayments() {
+    setLoading(true);
+    setError(null);
+
+    // Call BOTH endpoints at the same time using Promise.all
+    Promise.all([api.getAll(), api.getStats()])
+      .then(([data, statsData]) => {
+        setPayments(data);
+        setStats(statsData);
+        setLoading(false);
+      })
+      .catch(err => {
+        setError('Cannot reach Spring Boot API. Make sure it is running on port 8080.');
+        setLoading(false);
+      });
+  }
+
+  /* ── useMemo: filter + sort ─────────────────────────────────────────────
+     Only recalculates when payments / search / filter / sortBy change.
+     Does NOT call the API again — filters the already-fetched list.     */
+  const filtered = useMemo(() => {
+    let list = [...payments];
+    if (search) {
+      const t = search.toLowerCase();
+      list = list.filter(p =>
+        (p.from||'').toLowerCase().includes(t) ||
+        (p.to  ||'').toLowerCase().includes(t) ||
+        (p.id  ||'').toLowerCase().includes(t)
+      );
+    }
+    if (filter !== 'all') list = list.filter(p => p.status === filter);
+    list.sort((a,b) => sortBy === 'amount'
+      ? b.amount - a.amount
+      : new Date(b.date||0) - new Date(a.date||0)
+    );
+    return list;
+  }, [payments, search, filter, sortBy]);
+
+  /* ── CRUD actions ────────────────────────────────────────────────────── */
+
+  // POST /api/payments — add new payment
+  const addPayment = useCallback(async (form) => {
+    try {
+      const created = await api.create(form);
+      setPayments(prev => [created, ...prev]);    // add to top of list instantly
+      setShowForm(false);
+      showToast('Payment created: ' + created.id);
+      loadPayments(); // refresh stats
+    } catch { showToast('Failed to create payment', 'fail'); }
+  }, []);
+
+  // PUT /api/payments/{id} — update existing payment
+  const updatePayment = useCallback(async (id, form) => {
+    try {
+      const updated = await api.update(id, form);
+      setPayments(prev => prev.map(p => p.id === id ? updated : p));
+      setEditing(null);
+      showToast('Payment updated');
+    } catch { showToast('Failed to update payment', 'fail'); }
+  }, []);
+
+  // PATCH /api/payments/{id}/status — quick approve/reject
+  const changeStatus = useCallback(async (id, status) => {
+    try {
+      const updated = await api.status(id, status);
+      setPayments(prev => prev.map(p => p.id === id ? updated : p));
+      showToast(`Payment ${status}`);
+    } catch { showToast('Status update failed', 'fail'); }
+  }, []);
+
+  // DELETE /api/payments/{id}
+  const deletePayment = useCallback(async (id) => {
+    if (!window.confirm(`Delete payment ${id}?`)) return;
+    try {
+      await api.delete(id);
+      setPayments(prev => prev.filter(p => p.id !== id));
+      showToast('Payment deleted');
+      loadPayments(); // refresh stats
+    } catch { showToast('Delete failed', 'fail'); }
+  }, []);
+
+  return {
+    filtered, stats, loading, error, selected, editing, showForm,
+    search, filter, sortBy,
+    setSearch, setFilter, setSortBy,
+    setSelected, setEditing, setShowForm,
+    addPayment, updatePayment, changeStatus, deletePayment,
+    reload: loadPayments,
+  };
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   SUB-COMPONENTS
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* StatCard — receives numbers as props and displays them */
+function StatCard({ label, value, color, sub }) {
+  return (
+    <div className="stat">
+      <div className="stat-lbl">{label}</div>
+      <div className="stat-val" style={{color}}>{value}</div>
+      {sub && <div className="stat-sub">{sub}</div>}
+    </div>
+  );
+}
+
+/* StatusBadge — pure display component, just formats the status string */
+function StatusBadge({ status }) {
+  return <span className={`badge badge-${status}`}>{status}</span>;
+}
+
+/* ── PaymentForm — Add new payment ──────────────────────────────────────── */
+function PaymentForm({ onAdd, onClose }) {
+  const { theme } = useApp();
+  // One useState object for the whole form — cleaner than separate states
+  const [form, setForm] = useState({ from:'', to:'', amount:'', currency:'USD', category:'Transfer' });
+  const [errs, setErrs] = useState({});
+
+  // Single onChange handler for all inputs — uses input's name attribute
+  const onChange = e => {
+    const {name, value} = e.target;
+    setForm(f => ({...f, [name]: value}));        // spread old, update just this field
+    if (errs[name]) setErrs(e => ({...e, [name]: ''}));
+  };
+
+  const onSubmit = e => {
+    e.preventDefault();
+    const v = {};
+    if (!form.from.trim())  v.from   = 'Required';
+    if (!form.to.trim())    v.to     = 'Required';
+    if (!form.amount || isNaN(form.amount) || +form.amount <= 0) v.amount = 'Enter a valid amount';
+    if (Object.keys(v).length) { setErrs(v); return; }
+    // Call parent callback prop with the form data
+    onAdd({ ...form, amount: parseFloat(form.amount) });
+  };
+
+  return (
+    <div className="overlay" onClick={e => e.target===e.currentTarget && onClose()}>
+      <div className="modal">
+        <div className="modal-hdr">
+          <span className="modal-title">New Payment</span>
+          <button className="close" onClick={onClose}>×</button>
+        </div>
+        <form onSubmit={onSubmit}>
+          <div className="fg"><label className="fl">From *</label>
+            <input className="fi" name="from" value={form.from} onChange={onChange} placeholder="Sender name"/>
+            {errs.from && <div className="err">{errs.from}</div>}
+          </div>
+          <div className="fg"><label className="fl">To *</label>
+            <input className="fi" name="to" value={form.to} onChange={onChange} placeholder="Recipient name"/>
+            {errs.to && <div className="err">{errs.to}</div>}
+          </div>
+          <div className="fg frow">
+            <div><label className="fl">Amount *</label>
+              <input className="fi" name="amount" type="number" value={form.amount} onChange={onChange} placeholder="0.00" min="0.01" step="0.01"/>
+              {errs.amount && <div className="err">{errs.amount}</div>}
+            </div>
+            <div><label className="fl">Currency</label>
+              <select className="fi" name="currency" value={form.currency} onChange={onChange}>
+                <option>USD</option><option>GBP</option><option>EUR</option><option>INR</option>
+              </select>
+            </div>
+          </div>
+          <div className="fg"><label className="fl">Category</label>
+            <select className="fi" name="category" value={form.category} onChange={onChange}>
+              <option>Transfer</option><option>Invoice</option><option>Refund</option>
+            </select>
+          </div>
+          <button className="submit" type="submit">Add Payment → Spring Boot</button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+/* ── EditForm — Edit existing payment ───────────────────────────────────── */
+function EditForm({ payment, onSave, onClose }) {
+  const [form, setForm] = useState({
+    from: payment.from||'', to: payment.to||'',
+    amount: payment.amount||'', currency: payment.currency||'USD',
+    status: payment.status||'pending', category: payment.category||'Transfer'
+  });
+  const onChange = e => { const {name,value}=e.target; setForm(f=>({...f,[name]:value})); };
+  const onSubmit = e => { e.preventDefault(); onSave(payment.id, {...form, amount: parseFloat(form.amount)}); };
+  return (
+    <div className="overlay" onClick={e => e.target===e.currentTarget && onClose()}>
+      <div className="modal">
+        <div className="modal-hdr"><span className="modal-title">Edit {payment.id}</span><button className="close" onClick={onClose}>×</button></div>
+        <form onSubmit={onSubmit}>
+          <div className="fg frow">
+            <div><label className="fl">From</label><input className="fi" name="from" value={form.from} onChange={onChange}/></div>
+            <div><label className="fl">To</label><input className="fi" name="to" value={form.to} onChange={onChange}/></div>
+          </div>
+          <div className="fg frow">
+            <div><label className="fl">Amount</label><input className="fi" name="amount" type="number" value={form.amount} onChange={onChange}/></div>
+            <div><label className="fl">Status</label>
+              <select className="fi" name="status" value={form.status} onChange={onChange}>
+                <option value="pending">pending</option><option value="completed">completed</option><option value="failed">failed</option>
+              </select>
+            </div>
+          </div>
+          <div className="fg"><label className="fl">Category</label>
+            <select className="fi" name="category" value={form.category} onChange={onChange}>
+              <option>Transfer</option><option>Invoice</option><option>Refund</option>
+            </select>
+          </div>
+          <button className="submit" type="submit">Save Changes → PUT /api/payments/{payment.id}</button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+/* ── DetailPanel — Read-only view of selected payment ───────────────────── */
+function DetailPanel({ payment, onClose }) {
+  if (!payment) return null;
+  const rows = [
+    ['Payment ID', payment.id], ['From', payment.from], ['To', payment.to],
+    ['Amount', `$${Number(payment.amount||0).toLocaleString()} ${payment.currency}`],
+    ['Category', payment.category], ['Date', payment.date||'—'],
+    ['Status', <StatusBadge status={payment.status} />],
+  ];
+  return (
+    <div className="overlay" onClick={e => e.target===e.currentTarget && onClose()}>
+      <div className="modal">
+        <div className="modal-hdr"><span className="modal-title">Payment Detail</span><button className="close" onClick={onClose}>×</button></div>
+        {rows.map(([k,v]) => (
+          <div className="det-row" key={k}>
+            <span className="det-k">{k}</span>
+            <span style={{fontWeight:500}}>{v}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   DASHBOARD — main component, uses the usePayments hook
+   ══════════════════════════════════════════════════════════════════════════ */
+function Dashboard() {
+  const { theme, toggleTheme, apiOk } = useApp();
+  const {
+    filtered, stats, loading, error, selected, editing, showForm,
+    search, filter, sortBy,
+    setSearch, setFilter, setSortBy,
+    setSelected, setEditing, setShowForm,
+    addPayment, updatePayment, changeStatus, deletePayment, reload,
+  } = usePayments();
+
+  const fmt = n => '$' + Number(n||0).toLocaleString();
+
+  return (
+    <>
+      {/* ── HEADER ── */}
+      <header className="hdr">
+        <div className="logo">⬡ MyPay</div>
+        <div className="hdr-right">
+          {/* API status indicator */}
+          {apiOk !== null && (
+            <div className={`api-pill${apiOk?'':' err'}`}>
+              <div className="dot"></div>
+              {apiOk ? 'Spring Boot connected' : 'API offline'}
+            </div>
+          )}
+          <button className="theme-btn" onClick={toggleTheme}>{theme==='light'?'🌙':'☀️'}</button>
+          <div className="user"><div className="avatar">GR</div>Gopinath Rao Anumantha Rao</div>
+        </div>
+      </header>
+
+      <main className="main">
+        <div className="page-title">React POC — Payment Dashboard</div>
+        <div className="page-sub">useState · useEffect · useMemo · useContext · Custom Hooks · Controlled Forms · CRUD · Spring Boot · H2</div>
+
+        {/* ── API error banner ── */}
+        {error && (
+          <div className="err-banner">
+            <span>{error}</span>
+            <button onClick={reload} style={{background:'none',border:'none',color:'inherit',cursor:'pointer',fontWeight:600}}>Retry</button>
+          </div>
+        )}
+
+        {/* ── STAT CARDS — from Spring Boot /api/payments/stats ── */}
+        {stats && (
+          <div className="stats">
+            <StatCard label="Total Volume"   value={fmt(stats.totalVolume)} color="var(--accent)"   sub={`${stats.completed} completed`}/>
+            <StatCard label="Total"          value={stats.total}            color="var(--text)"      />
+            <StatCard label="Completed"      value={stats.completed}        color="var(--success)"   />
+            <StatCard label="Pending"        value={stats.pending}          color="var(--warning)"   />
+            <StatCard label="Failed"         value={stats.failed}           color="var(--danger)"    />
+          </div>
+        )}
+
+        {/* ── TOOLBAR ── */}
+        <div className="toolbar">
+          {/* Controlled input — value={search} keeps React in control */}
+          <input className="srch" placeholder="Search payments..." value={search} onChange={e=>setSearch(e.target.value)}/>
+          <select className="sel" value={filter} onChange={e=>setFilter(e.target.value)}>
+            <option value="all">All Status</option>
+            <option value="completed">Completed</option>
+            <option value="pending">Pending</option>
+            <option value="failed">Failed</option>
+          </select>
+          <select className="sel" value={sortBy} onChange={e=>setSortBy(e.target.value)}>
+            <option value="date">Sort: Date</option>
+            <option value="amount">Sort: Amount</option>
+          </select>
+          <button className="add-btn" onClick={()=>setShowForm(true)}>+ Add Payment</button>
+        </div>
+
+        {/* ── TABLE ── */}
+        <div className="tbl-wrap">
+          {loading && <div className="loading"><div className="spinner"></div>Loading from Spring Boot...</div>}
+          {!loading && !error && (
+            <>
+              <table>
+                <thead>
+                  <tr><th>ID</th><th>From</th><th>To</th><th>Amount</th><th>Category</th><th>Date</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                  {filtered.length === 0 && (
+                    <tr><td colSpan="8"><div className="empty">No payments found</div></td></tr>
+                  )}
+                  {/* .map() renders a row per payment — key= is required */}
+                  {filtered.map(p => (
+                    <tr key={p.id}>
+                      <td style={{fontFamily:'monospace',fontSize:'12px',color:'var(--muted)'}}>{p.id}</td>
+                      <td style={{fontWeight:500}}>{p.from}</td>
+                      <td style={{color:'var(--muted)'}}>{p.to}</td>
+                      <td style={{fontWeight:600}}>{fmt(p.amount)}</td>
+                      <td style={{color:'var(--muted)'}}>{p.category}</td>
+                      <td style={{color:'var(--muted)',fontSize:'13px'}}>{p.date}</td>
+                      <td><StatusBadge status={p.status}/></td>
+                      <td>
+                        {/* Callback props — each calls a function from the hook */}
+                        <button className="act-btn" onClick={()=>setSelected(p)}>View</button>
+                        <button className="act-btn" onClick={()=>setEditing(p)}>Edit</button>
+                        {p.status==='pending' && <button className="act-btn approve" onClick={()=>changeStatus(p.id,'completed')}>✓</button>}
+                        <button className="act-btn del" onClick={()=>deletePayment(p.id)}>✕</button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div className="tbl-foot">
+                Showing {filtered.length} of {stats?.total||0} payments · Data from Spring Boot /api/payments
+              </div>
+            </>
+          )}
+        </div>
+      </main>
+
+      {/* Modals — conditional rendering with && */}
+      {showForm  && <PaymentForm  onAdd={addPayment}              onClose={()=>setShowForm(false)}/>}
+      {editing   && <EditForm     payment={editing}  onSave={updatePayment} onClose={()=>setEditing(null)}/>}
+      {selected  && <DetailPanel  payment={selected}             onClose={()=>setSelected(null)}/>}
+    </>
+  );
+}
+
+/* ── Root — wraps everything in the Context provider ── */
+function App() {
+  return <AppProvider><Dashboard/></AppProvider>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

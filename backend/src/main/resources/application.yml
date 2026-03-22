@@ -1,0 +1,46 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: react-springboot-poc
+
+  datasource:
+    url: jdbc:h2:mem:paymentdb;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    defer-datasource-initialization: true   # JPA creates tables BEFORE data.sql runs
+
+  sql:
+    init:
+      mode: always
+
+# ── SpringDoc / Swagger ──────────────────────────────────────────────────────
+springdoc:
+  api-docs:
+    path: /v3/api-docs              # raw OpenAPI JSON
+  swagger-ui:
+    path: /swagger-ui.html          # browser UI
+    operations-sorter: method       # sort by GET/POST/PUT/DELETE
+    tags-sorter: alpha
+    display-request-duration: true  # shows how long each call took
+  show-actuator: false
+
+logging:
+  level:
+    com.gopinath.poc: DEBUG
+    org.hibernate.SQL: DEBUG

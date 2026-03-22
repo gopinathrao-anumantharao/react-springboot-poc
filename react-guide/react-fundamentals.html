@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>React Fundamentals Guide — Gopinath Rao Anumantha Rao</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#1e293b;line-height:1.6}
+.header{background:#1e293b;color:#fff;padding:24px 32px;position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between}
+.header h1{font-size:18px;font-weight:600}
+.header span{font-size:13px;color:#94a3b8}
+.nav{width:240px;position:fixed;top:72px;left:0;height:calc(100vh - 72px);overflow-y:auto;background:#fff;border-right:1px solid #e2e8f0;padding:16px 0}
+.nav a{display:block;padding:8px 20px;font-size:13px;color:#64748b;text-decoration:none;border-left:3px solid transparent;transition:all .15s}
+.nav a:hover{color:#1e293b;background:#f1f5f9}
+.nav a.active{color:#2563eb;border-left-color:#2563eb;background:#eff6ff;font-weight:500}
+.nav-section{padding:12px 20px 4px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#94a3b8;font-weight:600}
+.content{margin-left:240px;padding:32px 40px;max-width:900px}
+.section{margin-bottom:64px;scroll-margin-top:90px}
+h2{font-size:24px;font-weight:700;margin-bottom:8px;color:#1e293b;display:flex;align-items:center;gap:10px}
+h2 .badge{font-size:11px;background:#dbeafe;color:#1d4ed8;padding:2px 8px;border-radius:10px;font-weight:500;vertical-align:middle}
+.subtitle{font-size:15px;color:#64748b;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid #e2e8f0}
+p{font-size:15px;color:#374151;margin-bottom:12px;line-height:1.75}
+.card{border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;margin-bottom:16px}
+.card-head{background:#f8fafc;padding:10px 16px;font-size:12px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #e2e8f0}
+.card-head.green{background:#f0fdf4;color:#15803d;border-bottom-color:#bbf7d0}
+.card-head.blue{background:#eff6ff;color:#1d4ed8;border-bottom-color:#bfdbfe}
+.card-head.amber{background:#fffbeb;color:#b45309;border-bottom-color:#fde68a}
+pre{padding:16px;font-size:13px;font-family:'Fira Code','Cascadia Code',monospace;line-height:1.7;overflow-x:auto;background:#1e293b;color:#e2e8f0}
+code{font-family:'Fira Code',monospace;font-size:12px;background:#f1f5f9;padding:2px 6px;border-radius:4px;color:#0f172a}
+.analogy{background:#f0fdf4;border-left:4px solid #22c55e;padding:12px 16px;border-radius:0 8px 8px 0;font-size:14px;color:#166534;margin:12px 0;line-height:1.6}
+.analogy strong{color:#15803d}
+/* live demos */
+.demo{border:1px solid #e2e8f0;border-radius:10px;padding:20px;background:#fff;margin:16px 0}
+.demo-label{font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px}
+.bignum{font-size:52px;font-weight:700;text-align:center;color:#2563eb;padding:8px 0;transition:transform .15s}
+.bignum.bump{transform:scale(1.25)}
+.brow{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.btn{padding:9px 20px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;color:#374151;cursor:pointer;font-size:14px;font-weight:500;transition:all .1s}
+.btn:hover{background:#f1f5f9;border-color:#cbd5e1}
+.btn.primary{background:#2563eb;color:#fff;border-color:#1d4ed8}
+.btn.primary:hover{background:#1d4ed8}
+.btn.danger{background:#dc2626;color:#fff;border-color:#b91c1c}
+.btn.success{background:#16a34a;color:#fff;border-color:#15803d}
+.input-demo{width:100%;padding:10px 14px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;margin-bottom:10px;outline:none;transition:border .2s}
+.input-demo:focus{border-color:#2563eb}
+.state-box{font-family:monospace;font-size:13px;background:#f1f5f9;padding:8px 14px;border-radius:8px;color:#0f172a;border:1px solid #e2e8f0}
+.badge-ok{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600;background:#dcfce7;color:#15803d}
+.badge-pend{background:#fef9c3;color:#854d0e}
+.badge-fail{background:#fee2e2;color:#b91c1c}
+.pay-row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #f1f5f9;font-size:13px;cursor:pointer}
+.pay-row:last-child{border-bottom:none}
+.pay-row:hover{background:#f8fafc}
+.theme-box{border-radius:10px;padding:14px;transition:all .3s;margin-bottom:8px}
+.theme-box.light-t{background:#fff;border:1px solid #e2e8f0;color:#1e293b}
+.theme-box.dark-t{background:#1e293b;border:1px solid #334155;color:#e2e8f0}
+.ctx-card{border-radius:6px;padding:8px 12px;font-size:12px;margin-top:8px;transition:all .3s}
+/* compare grid */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+@media(max-width:640px){.compare{grid-template-columns:1fr}}
+.map-table{width:100%;font-size:13px;border-collapse:collapse;margin:12px 0}
+.map-table th{text-align:left;padding:8px 12px;background:#f8fafc;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#64748b;border-bottom:1px solid #e2e8f0}
+.map-table td{padding:10px 12px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+.map-table tr:last-child td{border-bottom:none}
+.angular-tag{background:#c7d2fe;color:#3730a3;padding:2px 8px;border-radius:4px;font-family:monospace;font-size:12px}
+.react-tag{background:#bbf7d0;color:#14532d;padding:2px 8px;border-radius:4px;font-family:monospace;font-size:12px}
+/* effect flow */
+.flow-step{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.flow-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.flow-line{text-align:center;margin:0 14px;font-size:18px;color:#94a3b8}
+/* quiz */
+.quiz-q{font-size:15px;font-weight:600;margin-bottom:12px;color:#1e293b}
+.quiz-opt{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;color:#374151;cursor:pointer;font-size:13px;margin:5px 0;transition:all .1s}
+.quiz-opt:hover:not(:disabled){background:#f1f5f9}
+.quiz-opt.ok{background:#dcfce7;border-color:#86efac;color:#14532d;font-weight:500}
+.quiz-opt.no{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
+.quiz-res{padding:10px 14px;border-radius:8px;font-size:13px;margin-top:6px}
+.quiz-res.ok{background:#dcfce7;color:#14532d}
+.quiz-res.no{background:#fee2e2;color:#b91c1c}
+/* hook card */
+.hook-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:12px 0}
+.hook-card{border:1px solid #e2e8f0;border-radius:10px;padding:14px;background:#fff}
+.hook-name{font-size:14px;font-weight:700;color:#2563eb;margin-bottom:4px;font-family:monospace}
+.hook-equiv{font-size:11px;color:#94a3b8;margin-bottom:8px}
+.hook-desc{font-size:13px;color:#374151}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>⚛️ React Fundamentals Guide</h1>
+  <span>Gopinath Rao Anumantha Rao · github.com/gopinathrao-anumantharao</span>
+</div>
+
+<nav class="nav" id="nav">
+  <div class="nav-section">Getting Started</div>
+  <a href="#overview" class="active">Overview</a>
+  <a href="#angular-map">Angular → React Map</a>
+  <div class="nav-section">Core Concepts</div>
+  <a href="#components">Components</a>
+  <a href="#state">useState</a>
+  <a href="#effect">useEffect</a>
+  <a href="#props">Props</a>
+  <a href="#context">useContext</a>
+  <a href="#memo">useMemo</a>
+  <a href="#hooks">Custom Hooks</a>
+  <a href="#forms">Controlled Forms</a>
+  <a href="#lists">Lists & Keys</a>
+  <div class="nav-section">In This Project</div>
+  <a href="#poc-map">How POC Uses React</a>
+  <a href="#quiz">Self-Test Quiz</a>
+</nav>
+
+<div class="content">
+
+<!-- ─────────────── OVERVIEW ─────────────────────────────────────── -->
+<section class="section" id="overview">
+  <h2>What is React? <span class="badge">Core idea</span></h2>
+  <p class="subtitle">A JavaScript library with one job — turn data into UI and keep them in sync automatically.</p>
+  <p>React takes your <strong>data</strong> and turns it into what the user <strong>sees on screen</strong>. When the data changes, React updates only the parts of the screen that need to change — you never touch the HTML directly.</p>
+  <div class="analogy"><strong>TV analogy:</strong> You don't rewire the screen every time a new show comes on. You change the channel (data) and the TV (React) updates the picture. Your job is to manage the data, not the DOM.</div>
+  <div class="card">
+    <div class="card-head blue">The one rule</div>
+    <pre style="padding:14px;font-size:13px">Data  →  React  →  UI
+
+When data changes → React automatically updates the UI.
+You never write: document.querySelector('#count').textContent = 5;</pre>
+  </div>
+  <p>In real projects you'd use <code>npm create vite@latest</code> or <code>npx create-react-app</code>. This guide works with the single HTML file in this project — same concepts, zero setup.</p>
+</section>
+
+<!-- ─────────────── ANGULAR MAP ─────────────────────────────────── -->
+<section class="section" id="angular-map">
+  <h2>Angular → React Mental Map <span class="badge">Quick ref</span></h2>
+  <p class="subtitle">You already know these concepts — React just calls them differently.</p>
+  <table class="map-table">
+    <thead><tr><th>Angular concept</th><th>React equivalent</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><span class="angular-tag">@Component class</span></td><td><span class="react-tag">function Component()</span></td><td>React components are plain functions</td></tr>
+      <tr><td><span class="angular-tag">{{ variable }}</span></td><td><span class="react-tag">{variable}</span></td><td>Single braces in JSX instead of double</td></tr>
+      <tr><td><span class="angular-tag">count = 0 (property)</span></td><td><span class="react-tag">useState(0)</span></td><td>useState makes React watch the value</td></tr>
+      <tr><td><span class="angular-tag">ngOnInit()</span></td><td><span class="react-tag">useEffect(() =&gt; {}, [])</span></td><td>Empty array = run once on mount</td></tr>
+      <tr><td><span class="angular-tag">ngOnDestroy()</span></td><td><span class="react-tag">return () =&gt; {} inside useEffect</span></td><td>The cleanup function</td></tr>
+      <tr><td><span class="angular-tag">@Input()</span></td><td><span class="react-tag">props.name</span></td><td>Data passed from parent to child</td></tr>
+      <tr><td><span class="angular-tag">@Output() EventEmitter</span></td><td><span class="react-tag">props.onEvent (callback)</span></td><td>Function passed as prop</td></tr>
+      <tr><td><span class="angular-tag">@Injectable() service</span></td><td><span class="react-tag">custom hook / useContext</span></td><td>Shared logic and state</td></tr>
+      <tr><td><span class="angular-tag">*ngIf="condition"</span></td><td><span class="react-tag">{condition &amp;&amp; &lt;Element /&gt;}</span></td><td>Short-circuit rendering</td></tr>
+      <tr><td><span class="angular-tag">*ngFor="let x of list"</span></td><td><span class="react-tag">list.map(x =&gt; &lt;El key={x.id}&gt;)</span></td><td>key= is required like trackBy</td></tr>
+      <tr><td><span class="angular-tag">[(ngModel)]</span></td><td><span class="react-tag">value={state} + onChange={setter}</span></td><td>Two directions written explicitly</td></tr>
+      <tr><td><span class="angular-tag">pure pipe / getter</span></td><td><span class="react-tag">useMemo</span></td><td>Cached computed value</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ─────────────── COMPONENTS ───────────────────────────────────── -->
+<section class="section" id="components">
+  <h2>Components <span class="badge">Building blocks</span></h2>
+  <p class="subtitle">Every piece of UI is a function that returns what should appear on screen.</p>
+  <p>A component is just a JavaScript function. Its name starts with a capital letter. It returns JSX — HTML-looking syntax that Babel converts to JavaScript.</p>
+  <div class="analogy"><strong>LEGO analogy:</strong> Each brick is a component. Simple bricks snap together into complex things. The same brick can be reused anywhere.</div>
+  <div class="card">
+    <div class="card-head green">Simplest possible component</div>
+    <pre>function WelcomeMessage() {
+  return &lt;h1&gt;Good morning, Gopinath!&lt;/h1&gt;;
+}
+
+// Use it like an HTML tag anywhere:
+&lt;WelcomeMessage /&gt;</pre>
+  </div>
+  <div class="compare">
+    <div class="card">
+      <div class="card-head amber">Angular @Component</div>
+      <pre style="font-size:11px">@Component({
+  selector: 'app-counter',
+  template: `
+    &lt;h2&gt;{{ count }}&lt;/h2&gt;
+    &lt;button (click)="inc()"&gt;+&lt;/button&gt;
+  `
+})
+export class CounterComponent {
+  count = 0;
+  inc() { this.count++; }
+}</pre>
+    </div>
+    <div class="card">
+      <div class="card-head green">React function component</div>
+      <pre style="font-size:11px">function Counter() {
+  const [count, setCount]
+    = useState(0);
+
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;{count}&lt;/h2&gt;
+      &lt;button onClick={
+        () =&gt; setCount(c =&gt; c + 1)
+      }&gt;+&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}</pre>
+    </div>
+  </div>
+  <p><strong>JSX rules to remember:</strong> Use <code>className</code> instead of <code>class</code>. Use <code>onClick</code> (camelCase) instead of <code>onclick</code>. Every expression inside curly braces <code>{}</code> is evaluated as JavaScript.</p>
+</section>
+
+<!-- ─────────────── useState ─────────────────────────────────────── -->
+<section class="section" id="state">
+  <h2>useState <span class="badge">Reactive data</span></h2>
+  <p class="subtitle">Declare data that React watches. When it changes, the screen updates automatically.</p>
+  <div class="demo">
+    <div class="demo-label">Live demo — click the buttons</div>
+    <div class="bignum" id="countDisplay">0</div>
+    <div style="text-align:center;font-family:monospace;font-size:12px;color:#94a3b8;margin:4px 0">state: count = <span id="stateVal">0</span></div>
+    <div class="brow">
+      <button class="btn" onclick="changeCount(-1)">− Decrease</button>
+      <button class="btn primary" onclick="changeCount(1)">+ Increase</button>
+      <button class="btn danger" onclick="changeCount(0,'r')">Reset</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head green">useState syntax</div>
+    <pre>// useState returns TWO things:
+//   1. the current value
+//   2. a function to update it
+const [count, setCount] = useState(0);
+//                                  ↑ initial value
+
+// Calling setCount re-renders the component:
+setCount(count + 1);     // set to a value
+setCount(c =&gt; c + 1);   // set using previous value (safer)</pre>
+  </div>
+  <div class="analogy"><strong>Whiteboard analogy:</strong> State is a whiteboard in the room. When you erase and rewrite a number, everyone looking at the whiteboard sees the new number. React is the whiteboard — you change the value, it updates what users see.</div>
+  <p><strong>Why not use a regular variable?</strong> If you wrote <code>let count = 0; count++</code>, React has no idea anything changed — the screen won't update. <code>useState</code> tells React "this data matters, watch it."</p>
+  <div class="card">
+    <div class="card-head amber">❌ Wrong — screen won't update</div>
+    <pre>let count = 0;    // ← React doesn't know about this
+count++;          // ← screen stays the same</pre>
+  </div>
+  <div class="card">
+    <div class="card-head green">✅ Correct — React re-renders</div>
+    <pre>const [count, setCount] = useState(0);
+setCount(count + 1);    // ← React knows, screen updates</pre>
+  </div>
+</section>
+
+<!-- ─────────────── useEffect ─────────────────────────────────────── -->
+<section class="section" id="effect">
+  <h2>useEffect <span class="badge">Side effects</span></h2>
+  <p class="subtitle">Run code after the component renders — most commonly to fetch data from an API.</p>
+  <p>useEffect runs <em>after</em> the component appears on screen. It's where you put anything that talks to the outside world: API calls, subscriptions, timers.</p>
+  <div class="analogy"><strong>Waiter analogy:</strong> The waiter seats you (component renders), then goes to the kitchen to get your food (useEffect fetches data), then brings it back and puts it on your table (setData → screen updates).</div>
+  <div class="card">
+    <div class="card-head blue">The three patterns</div>
+    <pre>// 1. Run ONCE when component mounts (like ngOnInit)
+useEffect(() =&gt; {
+  fetchPayments();
+}, []);           // ← empty array = run once
+
+// 2. Run when a dependency changes (like ngOnChanges)
+useEffect(() =&gt; {
+  fetchPayments(userId);
+}, [userId]);     // ← re-runs every time userId changes
+
+// 3. Cleanup on unmount (like ngOnDestroy)
+useEffect(() =&gt; {
+  const sub = subscribe(topic, handler);
+  return () =&gt; sub.unsubscribe(); // ← runs on unmount
+}, []);</pre>
+  </div>
+  <div class="card">
+    <div class="card-head green">Fetching from an API</div>
+    <pre>const [payments, setPayments] = useState([]);
+const [loading, setLoading]   = useState(true);
+const [error, setError]       = useState(null);
+
+useEffect(() =&gt; {
+  let cancelled = false; // prevents update on unmounted component
+
+  fetch('http://localhost:8080/api/payments')
+    .then(res =&gt; res.json())
+    .then(data =&gt; {
+      if (!cancelled) {
+        setPayments(data);
+        setLoading(false);
+      }
+    })
+    .catch(err =&gt; {
+      if (!cancelled) setError(err.message);
+    });
+
+  return () =&gt; { cancelled = true; }; // cleanup
+}, []); // run once on page load</pre>
+  </div>
+  <p>The <code>cancelled</code> flag prevents a React warning: if the user navigates away before the API responds, we don't update state on a component that's no longer there.</p>
+</section>
+
+<!-- ─────────────── PROPS ─────────────────────────────────────────── -->
+<section class="section" id="props">
+  <h2>Props <span class="badge">@Input equivalent</span></h2>
+  <p class="subtitle">How a parent passes data to a child. One direction: down. Read-only in the child.</p>
+  <div class="analogy"><strong>Function call analogy:</strong> Props are like function arguments. You pass values in; the function uses them but cannot change the originals.</div>
+  <div class="card">
+    <div class="card-head green">Passing and receiving props</div>
+    <pre>// PARENT — passes data as HTML-like attributes
+&lt;StatCard label="Total Volume" amount={36140} color="blue" /&gt;
+
+// CHILD — receives via destructuring
+function StatCard({ label, amount, color }) {
+  return (
+    &lt;div style={{ color }}&gt;
+      &lt;p&gt;{label}&lt;/p&gt;
+      &lt;h2&gt;${amount.toLocaleString()}&lt;/h2&gt;
+    &lt;/div&gt;
+  );
+}</pre>
+  </div>
+  <div class="card">
+    <div class="card-head blue">Callback props — child talks to parent (@Output equivalent)</div>
+    <pre>// PARENT — passes a function as a prop
+&lt;PaymentForm onAdd={(newPayment) =&gt; addPayment(newPayment)} /&gt;
+
+// CHILD — calls it when something happens
+function PaymentForm({ onAdd }) {
+  const handleSubmit = (e) =&gt; {
+    e.preventDefault();
+    onAdd({ from: 'Gopinath', to: 'Priya', amount: 5000 });
+  };
+  return &lt;form onSubmit={handleSubmit}&gt;...&lt;/form&gt;;
+}</pre>
+  </div>
+  <p><strong>Rule:</strong> Props flow <em>down</em>. To communicate back up, pass a function as a prop. The child calls it — the parent's state updates — parent re-renders with new data — child receives new props.</p>
+</section>
+
+<!-- ─────────────── useContext ────────────────────────────────────── -->
+<section class="section" id="context">
+  <h2>useContext <span class="badge">@Injectable service</span></h2>
+  <p class="subtitle">Share data across the whole component tree without passing props at every level.</p>
+  <div class="demo">
+    <div class="demo-label">Toggle theme — all nested components update from one source</div>
+    <div class="theme-box light-t" id="ctxBox">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <strong style="font-size:14px">Dashboard (reads context)</strong>
+        <button class="btn" id="ctxBtn" onclick="toggleCtxDemo()">Switch to Dark</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="ctx-card" id="ctx1" style="background:#f8fafc;border:1px solid #e2e8f0;color:#374151">StatCard — reads theme via useContext</div>
+        <div class="ctx-card" id="ctx2" style="background:#f8fafc;border:1px solid #e2e8f0;color:#374151">UserChip — reads user via useContext</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head green">Three steps to use Context</div>
+    <pre>// Step 1: Create it
+const AppContext = createContext(null);
+
+// Step 2: Provide it at the top of the app tree
+function AppProvider({ children }) {
+  const [theme, setTheme] = useState('light');
+  const toggleTheme = () =&gt; setTheme(t =&gt; t === 'light' ? 'dark' : 'light');
+
+  return (
+    &lt;AppContext.Provider value={{ theme, toggleTheme }}&gt;
+      {children}
+    &lt;/AppContext.Provider&gt;
+  );
+}
+
+// Step 3: Consume it anywhere below — no props needed
+function StatCard() {
+  const { theme } = useContext(AppContext);
+  return &lt;div style={{ background: theme === 'dark' ? '#1e293b' : '#fff' }}&gt;
+    ...
+  &lt;/div&gt;;
+}</pre>
+  </div>
+  <div class="analogy"><strong>Prop drilling problem:</strong> Without context: App → Dashboard → PaymentTable → PaymentRow → StatusBadge — each component must pass theme as a prop even if it doesn't use it. With context: StatusBadge calls useContext() and gets theme directly.</div>
+</section>
+
+<!-- ─────────────── useMemo ──────────────────────────────────────── -->
+<section class="section" id="memo">
+  <h2>useMemo <span class="badge">Pure pipe equivalent</span></h2>
+  <p class="subtitle">Cache the result of expensive computation. Only recalculates when dependencies change.</p>
+  <div class="demo">
+    <div class="demo-label">Search filter — type to see useMemo in action</div>
+    <input class="input-demo" id="memoSearch" placeholder="Type to filter payments..." oninput="doFilter()"/>
+    <div id="memoList" style="border:1px solid #e2e8f0;border-radius:8px;overflow:hidden"></div>
+  </div>
+  <div class="card">
+    <div class="card-head green">useMemo syntax</div>
+    <pre>// Without useMemo: filter runs on EVERY render (every keystroke, every state change)
+// With useMemo: only recalculates when payments or search changes
+
+const filtered = useMemo(() =&gt; {
+  return payments.filter(p =&gt;
+    p.from.toLowerCase().includes(search.toLowerCase())
+  );
+}, [payments, search]); // ← dependencies</pre>
+  </div>
+  <p>In the Payment Dashboard, <code>useMemo</code> is used for both the filtered payments list and the stats cards (total, completed, pending, failed). Without it, stats would be recalculated on every keystroke even when the data hasn't changed.</p>
+</section>
+
+<!-- ─────────────── CUSTOM HOOKS ─────────────────────────────────── -->
+<section class="section" id="hooks">
+  <h2>Custom Hooks <span class="badge">Angular service equivalent</span></h2>
+  <p class="subtitle">Extract reusable stateful logic into a function starting with "use".</p>
+  <p>A custom hook is just a function that calls other hooks. It extracts all the data logic out of the component — the component just calls the hook and renders. This is the most important React pattern for keeping components clean.</p>
+  <div class="hook-grid">
+    <div class="hook-card">
+      <div class="hook-name">useState</div>
+      <div class="hook-equiv">= component property</div>
+      <div class="hook-desc">Reactive state that triggers re-renders</div>
+    </div>
+    <div class="hook-card">
+      <div class="hook-name">useEffect</div>
+      <div class="hook-equiv">= ngOnInit + cleanup</div>
+      <div class="hook-desc">Side effects — API calls, subscriptions</div>
+    </div>
+    <div class="hook-card">
+      <div class="hook-name">useMemo</div>
+      <div class="hook-equiv">= pure pipe / getter</div>
+      <div class="hook-desc">Cached expensive computation</div>
+    </div>
+    <div class="hook-card">
+      <div class="hook-name">useContext</div>
+      <div class="hook-equiv">= @Inject service</div>
+      <div class="hook-desc">Read shared context anywhere</div>
+    </div>
+    <div class="hook-card">
+      <div class="hook-name">useCallback</div>
+      <div class="hook-equiv">= method reference</div>
+      <div class="hook-desc">Stable function identity across renders</div>
+    </div>
+    <div class="hook-card">
+      <div class="hook-name">custom hook</div>
+      <div class="hook-equiv">= @Injectable service</div>
+      <div class="hook-desc">Reusable logic extracted from components</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head blue">usePayments — the custom hook from this project</div>
+    <pre>// The component calls this one line — all logic is hidden inside
+const { payments, loading, error, search, setSearch } = usePayments();
+
+// Inside usePayments.js (like an Angular service):
+function usePayments() {
+  const [payments, setPayments] = useState([]);
+  const [loading,  setLoading]  = useState(true);
+  const [search,   setSearch]   = useState('');
+
+  useEffect(() =&gt; {                          // fetch on mount
+    fetch('http://localhost:8080/api/payments')
+      .then(r =&gt; r.json())
+      .then(data =&gt; { setPayments(data); setLoading(false); });
+  }, []);
+
+  const filtered = useMemo(() =&gt; {           // filter without re-fetch
+    return payments.filter(p =&gt;
+      p.from.toLowerCase().includes(search.toLowerCase()));
+  }, [payments, search]);
+
+  return { payments: filtered, loading, search, setSearch };
+}</pre>
+  </div>
+</section>
+
+<!-- ─────────────── CONTROLLED FORMS ─────────────────────────────── -->
+<section class="section" id="forms">
+  <h2>Controlled Forms <span class="badge">[(ngModel)] equivalent</span></h2>
+  <p class="subtitle">React state is the single source of truth for every input field.</p>
+  <div class="demo">
+    <div class="demo-label">Controlled input — state stays in sync with the input</div>
+    <input class="input-demo" id="formName" placeholder="Type your name..." oninput="updateFormState()"/>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+      <span style="font-size:13px;color:#64748b">React state:</span>
+      <div class="state-box" id="formState">""</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head green">Controlled input — two directions wired explicitly</div>
+    <pre>function PaymentForm() {
+  const [form, setForm] = useState({ from: '', to: '', amount: '' });
+
+  // One handler for ALL fields — uses input's name attribute
+  const handleChange = (e) =&gt; {
+    const { name, value } = e.target;
+    setForm(prev =&gt; ({ ...prev, [name]: value }));
+  //         ↑ spread old state, update only the changed field
+  };
+
+  const handleSubmit = (e) =&gt; {
+    e.preventDefault();  // prevent page reload
+    console.log('Form submitted:', form);
+  };
+
+  return (
+    &lt;form onSubmit={handleSubmit}&gt;
+      &lt;input name="from"   value={form.from}   onChange={handleChange} /&gt;
+      &lt;input name="to"     value={form.to}     onChange={handleChange} /&gt;
+      &lt;input name="amount" value={form.amount} onChange={handleChange} /&gt;
+      &lt;button type="submit"&gt;Submit&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}</pre>
+  </div>
+  <p><strong>Angular's <code>[(ngModel)]</code></strong> does two-way binding automatically. In React you wire it explicitly: <code>value={state}</code> (state → input) and <code>onChange={setter}</code> (input → state). More typing, but complete control over validation and transformation.</p>
+</section>
+
+<!-- ─────────────── LISTS & KEYS ─────────────────────────────────── -->
+<section class="section" id="lists">
+  <h2>Lists & Keys <span class="badge">*ngFor equivalent</span></h2>
+  <p class="subtitle">Render a list using JavaScript's .map() — each element needs a unique key.</p>
+  <div class="demo">
+    <div class="demo-label">Click any row — see how onClick + key work</div>
+    <div id="payList" style="border:1px solid #e2e8f0;border-radius:8px;overflow:hidden"></div>
+    <div id="payDetail" style="display:none;margin-top:8px;padding:10px 14px;background:#eff6ff;border-radius:8px;font-size:13px;color:#1d4ed8"></div>
+  </div>
+  <div class="card">
+    <div class="card-head green">List rendering with .map()</div>
+    <pre>// payments is an array from the API
+{payments.map(payment =&gt; (
+  &lt;tr
+    key={payment.id}           // ← REQUIRED — like Angular's trackBy
+    onClick={() =&gt; setSelected(payment)}
+  &gt;
+    &lt;td&gt;{payment.id}&lt;/td&gt;
+    &lt;td&gt;{payment.from}&lt;/td&gt;
+    &lt;td&gt;${payment.amount}&lt;/td&gt;
+    &lt;td&gt;&lt;StatusBadge status={payment.status} /&gt;&lt;/td&gt;
+  &lt;/tr&gt;
+))}</pre>
+  </div>
+  <p><strong>Why is key= required?</strong> React uses the key to identify which items changed when the list updates. Without keys, React re-renders the entire list on any change — slow and causes bugs with animations/focus. Always use a stable unique ID, never the array index.</p>
+  <div class="card">
+    <div class="card-head amber">❌ Using index as key — causes subtle bugs</div>
+    <pre>{items.map((item, index) =&gt; &lt;li key={index}&gt;{item}&lt;/li&gt;)}</pre>
+  </div>
+  <div class="card">
+    <div class="card-head green">✅ Using stable unique ID</div>
+    <pre>{payments.map(p =&gt; &lt;PaymentRow key={p.id} payment={p} /&gt;)}</pre>
+  </div>
+</section>
+
+<!-- ─────────────── HOW POC USES REACT ──────────────────────────── -->
+<section class="section" id="poc-map">
+  <h2>How This Project Uses React <span class="badge">Reference</span></h2>
+  <p class="subtitle">Every React concept maps to a real line of code in payment-dashboard.html.</p>
+  <table class="map-table">
+    <thead><tr><th>Concept</th><th>Where in the file</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>useState</code></td><td>usePayments() hook</td><td>Stores payments list, loading state, search text, form data</td></tr>
+      <tr><td><code>useEffect(fn, [])</code></td><td>usePayments() hook</td><td>Calls GET /api/payments once when page loads</td></tr>
+      <tr><td><code>useMemo</code></td><td>usePayments() hook</td><td>Filters and sorts payments without re-calling the API</td></tr>
+      <tr><td><code>useCallback</code></td><td>usePayments() hook</td><td>Stable references for addPayment, deletePayment, updatePayment</td></tr>
+      <tr><td><code>createContext</code></td><td>AppProvider component</td><td>Creates shared container for theme + toast notifications</td></tr>
+      <tr><td><code>useContext</code></td><td>Every component</td><td>Reads theme without prop drilling through every level</td></tr>
+      <tr><td>Custom hook</td><td><code>usePayments()</code></td><td>All data logic extracted — Dashboard just calls and renders</td></tr>
+      <tr><td>Props (data)</td><td><code>StatCard</code>, <code>StatusBadge</code></td><td>Receives label/value/color from parent Dashboard</td></tr>
+      <tr><td>Props (callback)</td><td><code>PaymentForm</code></td><td><code>onAdd</code>, <code>onClose</code> — child notifies parent</td></tr>
+      <tr><td>Controlled form</td><td><code>PaymentForm</code>, <code>EditForm</code></td><td><code>value={form.x}</code> + <code>onChange={handleChange}</code></td></tr>
+      <tr><td>Conditional render</td><td>Dashboard</td><td><code>{loading && &lt;Spinner/&gt;}</code>, <code>{error && &lt;Banner/&gt;}</code></td></tr>
+      <tr><td>List render</td><td>Payment table</td><td><code>{filtered.map(p =&gt; &lt;tr key={p.id}&gt;)}</code></td></tr>
+      <tr><td>Light/dark theme</td><td>AppProvider + CSS vars</td><td>Context toggles class on root div, CSS variables switch all colors</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ─────────────── QUIZ ─────────────────────────────────────────── -->
+<section class="section" id="quiz">
+  <h2>Self-Test Quiz <span class="badge">Test yourself</span></h2>
+  <p class="subtitle">Check your understanding before the interview.</p>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head blue">Question 1</div>
+    <div style="padding:16px">
+      <div class="quiz-q">A payment amount can be changed by the user. Should it be state or props?</div>
+      <button class="quiz-opt" id="q1a" onclick="answer(1,'a','b','c')">State — it lives in this component and can change</button>
+      <button class="quiz-opt" id="q1b" onclick="answer(1,'b','a','c')">Props — it comes from the parent component</button>
+      <button class="quiz-opt" id="q1c" onclick="answer(1,'c','a','b')">useEffect — because it involves user input</button>
+      <div class="quiz-res" id="q1r"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head blue">Question 2</div>
+    <div style="padding:16px">
+      <div class="quiz-q">Which hook fetches data from an API when the page first loads?</div>
+      <button class="quiz-opt" id="q2a" onclick="answer(2,'a','b','c')">useState — because it stores data</button>
+      <button class="quiz-opt" id="q2b" onclick="answer(2,'b','a','c')">useEffect with [] — runs once after render</button>
+      <button class="quiz-opt" id="q2c" onclick="answer(2,'c','a','b')">useMemo — because the data doesn't change</button>
+      <div class="quiz-res" id="q2r"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head blue">Question 3</div>
+    <div style="padding:16px">
+      <div class="quiz-q">Why is the key= prop required when rendering a list?</div>
+      <button class="quiz-opt" id="q3a" onclick="answer(3,'a','b','c')">It gives each item a CSS id so it can be styled</button>
+      <button class="quiz-opt" id="q3b" onclick="answer(3,'b','a','c')">React uses it to identify which items changed — like Angular's trackBy</button>
+      <button class="quiz-opt" id="q3c" onclick="answer(3,'c','a','b')">It is required for TypeScript type safety</button>
+      <div class="quiz-res" id="q3r"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head blue">Question 4</div>
+    <div style="padding:16px">
+      <div class="quiz-q">What is the difference between props and state?</div>
+      <button class="quiz-opt" id="q4a" onclick="answer(4,'a','b','c')">Props come from outside (parent), state lives inside the component</button>
+      <button class="quiz-opt" id="q4b" onclick="answer(4,'b','a','c')">State is for strings, props is for objects</button>
+      <button class="quiz-opt" id="q4c" onclick="answer(4,'c','a','b')">They are the same thing, just different names</button>
+      <div class="quiz-res" id="q4r"></div>
+    </div>
+  </div>
+</section>
+
+</div><!-- end content -->
+
+<script>
+// ── Active nav highlight ────────────────────────────────────────────────────
+const sections = document.querySelectorAll('.section');
+const navLinks  = document.querySelectorAll('.nav a');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) cur = s.id; });
+  navLinks.forEach(a => { a.classList.toggle('active', a.getAttribute('href') === '#' + cur); });
+});
+
+// ── useState demo ────────────────────────────────────────────────────────────
+var cv = 0;
+function changeCount(n, m) {
+  if (m === 'r') cv = 0; else cv += n;
+  var d = document.getElementById('countDisplay');
+  var s = document.getElementById('stateVal');
+  if (d) { d.textContent = cv; d.classList.add('bump'); setTimeout(() => d.classList.remove('bump'), 150); }
+  if (s) s.textContent = cv;
+}
+
+// ── Context demo ─────────────────────────────────────────────────────────────
+var ctxDark = false;
+function toggleCtxDemo() {
+  ctxDark = !ctxDark;
+  var box = document.getElementById('ctxBox');
+  var btn = document.getElementById('ctxBtn');
+  var c1  = document.getElementById('ctx1');
+  var c2  = document.getElementById('ctx2');
+  if (!box) return;
+  if (ctxDark) {
+    box.className = 'theme-box dark-t';
+    btn.textContent = 'Switch to Light';
+    [c1, c2].forEach(c => { c.style.background='#0f172a'; c.style.border='1px solid #334155'; c.style.color='#e2e8f0'; });
+  } else {
+    box.className = 'theme-box light-t';
+    btn.textContent = 'Switch to Dark';
+    [c1, c2].forEach(c => { c.style.background='#f8fafc'; c.style.border='1px solid #e2e8f0'; c.style.color='#374151'; });
+  }
+}
+
+// ── useMemo / filter demo ────────────────────────────────────────────────────
+var allPays = [
+  {id:'PAY-001',from:'Gopinath Rao Anumantha Rao',amount:'$5,000',status:'completed'},
+  {id:'PAY-002',from:'Ravi Kumar',amount:'$1,200',status:'pending'},
+  {id:'PAY-003',from:'Vikram Reddy',amount:'$890',status:'failed'},
+  {id:'PAY-004',from:'Sneha Iyer',amount:'$15,000',status:'completed'},
+];
+function doFilter() {
+  var t = (document.getElementById('memoSearch') || {}).value || '';
+  var list = document.getElementById('memoList');
+  if (!list) return;
+  var filtered = allPays.filter(p => !t || p.from.toLowerCase().includes(t.toLowerCase()) || p.id.toLowerCase().includes(t.toLowerCase()));
+  list.innerHTML = filtered.length
+    ? filtered.map(p => `<div class="pay-row"><span style="font-family:monospace;font-size:11px;color:#94a3b8">${p.id}</span><span style="font-weight:500">${p.from}</span><span>${p.amount}</span><span class="badge-${p.status === 'completed' ? 'ok' : p.status === 'pending' ? 'pend' : 'fail'} badge">${p.status}</span></div>`).join('')
+    : '<div style="padding:16px;text-align:center;font-size:13px;color:#94a3b8">No payments found</div>';
+}
+doFilter();
+
+// ── Controlled form demo ─────────────────────────────────────────────────────
+function updateFormState() {
+  var v = (document.getElementById('formName') || {}).value || '';
+  var el = document.getElementById('formState');
+  if (el) el.textContent = '"' + v + '"';
+}
+
+// ── List demo ────────────────────────────────────────────────────────────────
+(function initList() {
+  var pl = document.getElementById('payList');
+  if (!pl) return;
+  pl.innerHTML = allPays.map(p => `<div class="pay-row" onclick="selectPay('${p.id}')"><span style="font-family:monospace;font-size:11px;color:#94a3b8">${p.id}</span><span style="font-weight:500">${p.from}</span><span>${p.amount}</span><span class="badge-${p.status === 'completed' ? 'ok' : p.status === 'pending' ? 'pend' : 'fail'} badge">${p.status}</span></div>`).join('');
+})();
+function selectPay(id) {
+  var p = allPays.find(x => x.id === id);
+  var el = document.getElementById('payDetail');
+  if (!p || !el) return;
+  el.style.display = 'block';
+  el.innerHTML = '📌 Selected via onClick prop — key=' + p.id + ' | ' + p.from + ' | ' + p.amount + ' | <span class="badge-' + (p.status === 'completed' ? 'ok' : p.status === 'pending' ? 'pend' : 'fail') + ' badge">' + p.status + '</span>';
+}
+
+// ── Quiz ─────────────────────────────────────────────────────────────────────
+var answers = {1:'a', 2:'b', 3:'b', 4:'a'};
+var msgs = {
+  1: {ok:'Correct! It lives in THIS component and changes when the user interacts — that is state. useState() holds it and triggers a re-render when updated.', no:'Not quite. Since the amount changes inside this component, it should be state (useState). Props come from outside and are read-only.'},
+  2: {ok:'Correct! useEffect with an empty [] dependency array runs exactly once after the first render — perfect for API calls on page load.', no:'Not quite. useState stores the data once it arrives. useMemo caches computed values. useEffect with [] is what triggers the initial API call.'},
+  3: {ok:'Correct! The key prop lets React identify which list items changed, were added, or removed — exactly like trackBy in Angular. Without it, React re-renders the entire list on any change.', no:'Not quite. The key prop is used by React internally to track which DOM elements correspond to which list items for efficient updates — exactly like trackBy in Angular.'},
+  4: {ok:'Correct! Props come from outside the component (passed by the parent) and are read-only. State lives inside the component and can be changed by calling the setter function.', no:'Not quite. Props are external (read-only, from parent). State is internal (mutable, using useState). This is one of the most common interview questions on React.'}
+};
+var done = {};
+function answer(qnum, chosen, w1, w2) {
+  if (done[qnum]) return;
+  done[qnum] = true;
+  var correct = answers[qnum];
+  var chosenEl = document.getElementById('q' + qnum + chosen);
+  var correctEl = document.getElementById('q' + qnum + correct);
+  var resEl = document.getElementById('q' + qnum + 'r');
+  ['a','b','c'].forEach(x => { var el = document.getElementById('q' + qnum + x); if (el) el.disabled = true; });
+  if (chosen === correct) {
+    chosenEl.classList.add('ok');
+    resEl.textContent = msgs[qnum].ok;
+    resEl.className = 'quiz-res ok';
+  } else {
+    chosenEl.classList.add('no');
+    correctEl.classList.add('ok');
+    resEl.textContent = msgs[qnum].no;
+    resEl.className = 'quiz-res no';
+  }
+}
+</script>
+</body>
+</html>

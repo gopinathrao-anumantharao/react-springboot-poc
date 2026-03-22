@@ -1,0 +1,8 @@
+INSERT INTO payments (id, from_account, to_account, amount, currency, status, payment_date, category) VALUES ('PAY-001', 'Gopinath Rao Anumantha Rao',  'Priya Nair',    5000.00, 'USD', 'completed', '2025-03-18', 'Transfer');
+INSERT INTO payments (id, from_account, to_account, amount, currency, status, payment_date, category) VALUES ('PAY-002', 'Ravi Kumar',    'Sneha Iyer',    1200.00, 'USD', 'pending',   '2025-03-19', 'Invoice');
+INSERT INTO payments (id, from_account, to_account, amount, currency, status, payment_date, category) VALUES ('PAY-003', 'Vikram Reddy',  'Gopinath Rao Anumantha Rao',   890.00, 'USD', 'failed',    '2025-03-17', 'Refund');
+INSERT INTO payments (id, from_account, to_account, amount, currency, status, payment_date, category) VALUES ('PAY-004', 'Sneha Iyer',    'Ravi Kumar',   15000.00, 'USD', 'completed', '2025-03-16', 'Transfer');
+INSERT INTO payments (id, from_account, to_account, amount, currency, status, payment_date, category) VALUES ('PAY-005', 'Priya Nair',    'Vikram Reddy',   450.00, 'USD', 'completed', '2025-03-15', 'Invoice');
+INSERT INTO payments (id, from_account, to_account, amount, currency, status, payment_date, category) VALUES ('PAY-006', 'Gopinath Rao Anumantha Rao',  'Sneha Iyer',    3200.00, 'USD', 'pending',   '2025-03-19', 'Transfer');
+INSERT INTO payments (id, from_account, to_account, amount, currency, status, payment_date, category) VALUES ('PAY-007', 'Ravi Kumar',    'Priya Nair',     750.00, 'USD', 'failed',    '2025-03-14', 'Refund');
+INSERT INTO payments (id, from_account, to_account, amount, currency, status, payment_date, category) VALUES ('PAY-008', 'Vikram Reddy',  'Sneha Iyer',    9800.00, 'USD', 'completed', '2025-03-13', 'Transfer');
